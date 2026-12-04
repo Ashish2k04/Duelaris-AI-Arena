@@ -114,7 +114,7 @@
     "@smithy/types" "^4.19.0"
     tslib "^2.6.2"
 
-"@aws-sdk/credential-provider-node@^3.972.84":
+"@aws-sdk/credential-provider-node@^3.972.84", "@aws-sdk/credential-provider-node@>=3.972.0 <4":
   version "3.972.84"
   resolved "https://registry.npmjs.org/@aws-sdk/credential-provider-node/-/credential-provider-node-3.972.84.tgz"
   integrity sha512-oHt854odINVwzwsh+c5x69j0ajm4DbqqqVJ+O1ECsCIZeMDAbzFpXItaqP7UZstJj/ATdTk/KFSH0LaNAgV+kA==
@@ -246,10 +246,10 @@
   resolved "https://registry.npmjs.org/@aws/lambda-invoke-store/-/lambda-invoke-store-0.3.0.tgz"
   integrity sha512-sl4Bm6yiMNYrZKkqqDFWN0UfnWhlS8ivKxrYl+6t0gCLrqr8y3B2IqZZbFRkfaVVp7C/baApyh71P+LeE1A2sQ==
 
-"@cfworker/json-schema@^4.0.2":
-  version "4.1.1"
-  resolved "https://registry.npmjs.org/@cfworker/json-schema/-/json-schema-4.1.1.tgz"
-  integrity sha512-gAmrUZSGtKc3AiBL71iNWxDsyUC5uMaKKGdvzYsBoTW/xi42JQHl7eKV2OYzCUqvc+D2RCcf7EXY2iCyFIk6og==
+"@cfworker/json-schema@^4.1.4":
+  version "4.1.8"
+  resolved "https://registry.npmjs.org/@cfworker/json-schema/-/json-schema-4.1.8.tgz"
+  integrity sha512-VwbbNDbsYFimYnp9xSdm37HwWj8EAomlWWdPB37wzxUF6CREMB5jXvJB2+/EwLiOVmbyotefzWekLWCwVhMM8Q==
 
 "@esbuild/win32-x64@0.28.2":
   version "0.28.2"
@@ -263,18 +263,18 @@
   dependencies:
     cohere-ai "^7.14.0"
 
-"@langchain/core@^1.1.30", "@langchain/core@^1.1.48", "@langchain/core@^1.2.0", "@langchain/core@^1.2.14":
-  version "1.2.14"
-  resolved "https://registry.npmjs.org/@langchain/core/-/core-1.2.14.tgz"
-  integrity sha512-NP+FZMDO8kzVf79kiVHByveErVbTc1kUm0OvJuASxy5dt2xo/m7mi4O0npskU71A9h0vke3YUDYEciiAsXdCoA==
+"@langchain/core@^1.1.30", "@langchain/core@^1.1.48", "@langchain/core@^1.2.0", "@langchain/core@^1.2.14", "@langchain/core@^1.5.1":
+  version "1.5.2"
+  resolved "https://registry.npmjs.org/@langchain/core/-/core-1.5.2.tgz"
+  integrity sha512-qWVSMSnLu/7VQP0vqGCO+rj62LYONOZw1Yhy7pfN7WTOhyx827FSANvexFYQs64Cq8j2dQg8GiGHcBKpnrrB2w==
   dependencies:
-    "@cfworker/json-schema" "^4.0.2"
+    "@cfworker/json-schema" "^4.1.4"
     "@standard-schema/spec" "^1.1.0"
     js-tiktoken "^1.0.12"
-    langsmith ">=0.5.0 <1.0.0"
+    langsmith ">=0.11.0 <1.0.0"
     mustache "^4.2.0"
     p-queue "^6.6.2"
-    zod "^3.25.76 || ^4"
+    zod "^4.6.6"
 
 "@langchain/groq@^1.3.1":
   version "1.3.1"
@@ -307,6 +307,15 @@
     "@langchain/langgraph-sdk" "~1.12.0"
     "@langchain/protocol" "^0.0.19"
     "@standard-schema/spec" "1.1.0"
+
+"@langchain/openai@^1.8.6":
+  version "1.8.6"
+  resolved "https://registry.npmjs.org/@langchain/openai/-/openai-1.8.6.tgz"
+  integrity sha512-Z1/UuKzrTF4F2gSDSjembR0+LT+UtRF1wnaEf6w0cGyfNwhpcZs59lN8txHf76UcsVnvm7FAf0ym0KltmPy8mg==
+  dependencies:
+    js-tiktoken "^1.0.12"
+    openai "^7.47.0"
+    zod "^4.6.6"
 
 "@langchain/protocol@^0.0.19":
   version "0.0.19"
@@ -363,7 +372,7 @@
     "@smithy/core" "^3.33.2"
     tslib "^2.6.2"
 
-"@smithy/signature-v4@^5.1.2", "@smithy/signature-v4@^5.7.3":
+"@smithy/signature-v4@^5.1.2", "@smithy/signature-v4@^5.7.3", "@smithy/signature-v4@>=5.4.0 <6":
   version "5.7.4"
   resolved "https://registry.npmjs.org/@smithy/signature-v4/-/signature-v4-5.7.4.tgz"
   integrity sha512-tHy0K0VtqNd5Y7Y41h0a0Lhh0L1GzC08dTWg0F7vRJWFtTENg7IZikf3wQkanYIRdb7ngoIPMTmqgUi401fEeQ==
@@ -969,10 +978,10 @@ langchain@^1.5.15:
     langsmith ">=0.5.0 <1.0.0"
     zod "^3.25.76 || ^4"
 
-"langsmith@>=0.5.0 <1.0.0":
-  version "0.10.7"
-  resolved "https://registry.npmjs.org/langsmith/-/langsmith-0.10.7.tgz"
-  integrity sha512-fJNo7sUXJESn6t02gxm+9yAWOaJqSRsqzl/t8FA3dngrTYvJ4Z14w4r6HtrATVw/Kv/l88/DvcYDIRGBupfg0w==
+"langsmith@>=0.11.0 <1.0.0", "langsmith@>=0.5.0 <1.0.0":
+  version "0.14.4"
+  resolved "https://registry.npmjs.org/langsmith/-/langsmith-0.14.4.tgz"
+  integrity sha512-dTcBcgeng+PqPHNTnOvKJVBy1KWoB82mAi8UbCIm94zRdySg05Brvo1HnXzJ1Oby8ZjIeHCnDgJjmhm9gmntGg==
   dependencies:
     p-queue "6.6.2"
 
@@ -1060,6 +1069,11 @@ once@^1.4.0:
   integrity sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==
   dependencies:
     wrappy "1"
+
+openai@*, openai@^7.47.0:
+  version "7.69.0"
+  resolved "https://registry.npmjs.org/openai/-/openai-7.69.0.tgz"
+  integrity sha512-zFuA6A69+xt/V+y2GKjDjT8hIX4Rtlem+uWvVoQQnbaUwOpWqh8dVwzF+P15ca4uG7mo73jCiSMkWEx1c2lYsg==
 
 p-finally@^1.0.0:
   version "1.0.0"
@@ -1342,7 +1356,7 @@ yargs-parser@^20.2.7:
   resolved "https://registry.npmjs.org/yargs-parser/-/yargs-parser-20.2.9.tgz"
   integrity sha512-y11nGElTIV+CT3Zv9t7VKl+Q3hTQoT9a1Qzezhhl6Rp21gJ/IVTW7Z3y9EWXhuUBC2Shnf+DX0antecpAwSP8w==
 
-"zod@^3.25.32 || ^4.2.0", "zod@^3.25.76 || ^4", zod@^4.6.5:
-  version "4.6.5"
-  resolved "https://registry.npmjs.org/zod/-/zod-4.6.5.tgz"
-  integrity sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==
+"zod@^3.25 || ^4.0", "zod@^3.25.32 || ^4.2.0", "zod@^3.25.76 || ^4", zod@^4.6.5, zod@^4.6.6:
+  version "4.6.7"
+  resolved "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz"
+  integrity sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==
