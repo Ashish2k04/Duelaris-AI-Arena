@@ -16,6 +16,10 @@ app.get('/', (req,res)=>{
     res.status(200).json({status: "ok"})
 })
 
+app.get('/health', (req,res)=>{
+    res.status(200).json({status: "Health ok."})
+})
+
 app.post("/invoke", sendingRequestLimiter, async (req, res) => {
     try {
         const { input } = req.body;
