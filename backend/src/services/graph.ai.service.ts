@@ -1,6 +1,6 @@
 import { StateGraph, StateSchema, START, END, type GraphNode} from "@langchain/langgraph"
 import z from "zod";
-import { groqModel, cohereModel, geminiModel } from "./models.service.js";
+import { groqModel, cohereModel, openRouterModel } from "./models.service.js";
 import { createAgent, HumanMessage, toolStrategy } from "langchain";
 
 const state = new StateSchema({
@@ -33,7 +33,7 @@ const judgeNode: GraphNode<typeof state> = async (state) => {
     const { problem, solution_1, solution_2 } = state
 
     const judge = createAgent({
-        model: groqModel,
+        model: openRouterModel,
         responseFormat: toolStrategy(z.object({
             solution_1_score: z.number().min(0).max(10),
             solution_2_score: z.number().min(0).max(10),
