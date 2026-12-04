@@ -1,91 +1,121 @@
 # Duelaris AI Arena
 
-🚀 [Live Demo](https://duelaris-ai-arena.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20Arena-7c3aed?style=for-the-badge)](https://duelaris-ai-arena.vercel.app)
 
-Duelaris AI Arena is a full-stack AI comparison app where two AI models independently answer the same prompt and a third AI model judges both answers, scores them, explains its evaluation, and identifies the winner.
+**Duelaris AI Arena** is a full-stack AI answer comparison app. Enter a question, let two different AI models generate answers in parallel, and let a third AI model evaluate both responses, assign scores, explain its decision, and identify the winner.
 
-## Features
+The project uses **LangGraph** to orchestrate the workflow and **LangChain** to connect the models.
 
-- ⚔️ Submit a question and compare two AI-generated answers
-- 🤖 Generate responses from Groq and Cohere in parallel
-- ⚖️ Use Gemini as the AI judge
-- 📊 Score each answer from 0 to 10
-- 🧠 Display the judge's reasoning for both answers
-- 🏆 Highlight the higher-scoring response or show a tie
-- 🛡️ Rate-limit AI requests to reduce repeated or excessive calls
-- ⏱️ Show a cooldown countdown when the rate limit is reached
-- ✍️ Render Markdown and syntax-highlight code in model responses
-- ⏳ Loading skeletons, animated scores, and error feedback
-- 💡 Example prompts to try quickly
-- 📱 Responsive React interface
+---
 
 ## How It Works
 
+1. The user submits a question from the React frontend.
+2. The frontend sends it to the backend through `POST /invoke`.
+3. Express applies a rate limit before starting the AI workflow.
+4. LangGraph calls the **Groq** and **Cohere** models concurrently.
+5. The **Baidu ERNIE 5.5 Flash Preview** model, accessed through OpenRouter, evaluates both answers.
+6. The judge returns two scores (0–10) and a reason for each score.
+7. The frontend displays both answers, the judge's evaluation, and the winner (or a tie).
+
 ```text
-                         User Prompt
-                             │
-                             ▼
-                     React Frontend
-                             │
-                    POST /invoke
-                             │
-                             ▼
-                      Express Backend
-                             │
-                       Rate Limiter
-                    3 requests / minute
-                             │
-                             ▼
-                       LangGraph Flow
-                             │
-                    ┌────────┴────────┐
-                    ▼                 ▼
-               Groq Model         Cohere Model
-                Answer 1           Answer 2
-                    │                 │
-                    └────────┬────────┘
-                             ▼
-                        Gemini Judge
-                             │
-                    ┌────────┴────────┐
-                    ▼                 ▼
-               Scores (0–10)     Reasoning
-                    └────────┬────────┘
-                             ▼
-                      JSON API Result
-                             │
-                             ▼
-                   Comparison UI + Winner
+                         User Question
+                               |
+                               v
+                         React Frontend
+                               |
+                         POST /invoke
+                               |
+                               v
+                         Express Backend
+                               |
+                          Rate Limiter
+                       3 requests / minute
+                               |
+                               v
+                          LangGraph
+                               |
+                    +----------+----------+
+                    |                     |
+                    v                     v
+               Groq Model            Cohere Model
+               Solution 1            Solution 2
+                    |                     |
+                    +----------+----------+
+                               |
+                               v
+                         AI Judge Agent
+                   Baidu ERNIE 5.5 Flash
+                     via OpenRouter
+                               |
+                    +----------+----------+
+                    |                     |
+                    v                     v
+              Score 0–10             Reasoning
+                    |                     |
+                    +----------+----------+
+                               |
+                               v
+                         Battle Result
+                               |
+                               v
+                     Comparison UI + Winner
 ```
 
-The solution node invokes Groq and Cohere concurrently with `Promise.all()`. LangGraph then passes both responses to the Gemini-powered judge agent, which returns structured scores and reasoning validated with Zod.
+The two solution calls run in parallel with `Promise.all()`. The judge runs after both answers are available. Its structured response is validated using a Zod schema.
+
+---
+
+## Features
+
+- ⚔️ Compare two AI-generated answers to the same question
+- 🤖 Generate answers concurrently with Groq and Cohere
+- ⚖️ Evaluate both answers with a separate AI judge powered by Baidu ERNIE through OpenRouter
+- 📊 Score each answer from 0 to 10
+- 🧠 Show separate reasoning for each score
+- 🏆 Highlight the winner or show a tie
+- 🛡️ Rate-limit battle requests to reduce excessive API usage
+- ⏱️ Show a cooldown countdown when the rate limit is reached
+- ✍️ Render Markdown and syntax-highlight code in model responses
+- 💡 Provide example prompts to try
+- ⏳ Show loading skeletons and animated score displays
+- 📱 Responsive React interface
+- 🧯 Display API and request errors in the UI
+
+---
 
 ## Tech Stack
 
 ### Frontend
 
-- React 19
-- Vite
-- Tailwind CSS 4
-- Axios
-- React Markdown
-- rehype-highlight
-- highlight.js
+| Technology | Purpose |
+| --- | --- |
+| React 19 | Build the user interface |
+| Vite | Frontend development server and build tool |
+| Tailwind CSS 4 | Styling |
+| Axios | Call the backend API |
+| React Markdown | Render AI responses and judge reasoning |
+| rehype-highlight / highlight.js | Syntax highlighting for code blocks |
 
 ### Backend
 
-- Node.js
-- Express 5
-- TypeScript
-- LangChain
-- LangGraph
-- Groq integration (`@langchain/groq`)
-- Cohere integration (`@langchain/cohere`)
-- Google Gemini integration (`@langchain/google-genai`)
-- express-rate-limit
-- Zod
-- dotenv
-- CORS
+| Technology / Package | Purpose |
+| --- | --- |
+| Node.js | JavaScript runtime |
+| Express 5 | HTTP API |
+| TypeScript | Backend application code |
+| LangChain | Model integration and judge agent |
+| LangGraph | Orchestrate the AI battle workflow |
+| `@langchain/groq` | Connect to Groq |
+| `@langchain/cohere` | Connect to Cohere |
+| `@langchain/openai` | OpenAI-compatible client used for OpenRouter |
+| OpenRouter | Route the judge request to Baidu ERNIE |
+| Zod | Define and validate graph state and judge output |
+| express-rate-limit | Limit requests to the battle endpoint |
+| dotenv | Load environment variables |
+| cors | Configure frontend/backend cross-origin access |
+
+---
 
 ## Project Structure
 
@@ -95,10 +125,7 @@ Duelaris-AI-Arena/
 │   ├── .env.example
 │   ├── .gitignore
 │   ├── package.json
-│   ├── package-lock.json
-│   ├── yarn.lock
 │   ├── server.ts
-│   ├── tsconfig.json
 │   └── src/
 │       ├── app.ts
 │       ├── config/
@@ -126,9 +153,16 @@ Duelaris-AI-Arena/
         └── main.jsx
 ```
 
+---
+
 ## Getting Started
 
-You need Node.js and npm installed, plus API keys for Groq, Cohere, and Google Gemini.
+### Prerequisites
+
+- Node.js and npm
+- A Groq API key
+- A Cohere API key
+- An OpenRouter API key
 
 ### 1. Clone the repository
 
@@ -144,19 +178,29 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside `backend/`:
+Create a `.env` file inside the `backend/` directory:
 
 ```env
 PORT=3000
-GEMINI_API_KEY=your_gemini_api_key
-COHERE_API_KEY=your_cohere_api_key
 GROQ_API_KEY=your_groq_api_key
+COHERE_API_KEY=your_cohere_api_key
+OPENROUTER_API_KEY=your_openrouter_api_key
 FRONTEND_URL=http://localhost:5173
 ```
 
-Replace the placeholders with your actual API keys. Do not commit the `.env` file or expose API keys in frontend code.
+Replace each placeholder with the API key from the corresponding provider. The backend uses:
 
-**Environment variable note:** The backend CORS configuration reads `FRONTEND_URL`. If `.env.example` still uses `FRONTEND_URI`, rename that variable to `FRONTEND_URL` so it matches the code.
+- **Groq** for the first solution model.
+- **Cohere** for the second solution model.
+- **OpenRouter** for the judge model.
+
+The configured judge model ID is:
+
+```text
+baidu/ernie-5.5-flash-preview:free
+```
+
+Keep API keys on the backend. Do not commit `.env` or expose provider keys in frontend code.
 
 Start the backend:
 
@@ -164,7 +208,7 @@ Start the backend:
 npm run dev
 ```
 
-The backend runs on `http://localhost:3000` when `PORT=3000`.
+The backend reads `PORT` from the environment. With the example above, it runs at `http://localhost:3000`.
 
 ### 3. Set up the frontend
 
@@ -178,11 +222,26 @@ npm run dev
 
 Vite serves the frontend at `http://localhost:5173` by default.
 
-The frontend reads the backend base URL from `VITE_BACKEND_URL`. For local development, the code defaults to `http://localhost:3000` if the variable is not set. For a deployed frontend, configure `VITE_BACKEND_URL` in the hosting provider's environment variables and use your backend's base URL. Do not append `/invoke`; the frontend adds that route itself.
+The frontend reads the backend base URL from `VITE_BACKEND_URL`. For local development, it defaults to `http://localhost:3000`. For deployment, configure `VITE_BACKEND_URL` in the frontend hosting environment with the backend base URL. Do not append `/invoke`; the frontend adds that route.
+
+### Environment variable reference
+
+| Variable | Used by | Description |
+| --- | --- | --- |
+| `PORT` | Backend | Port used by Express |
+| `GROQ_API_KEY` | Backend | API key for the first answer model |
+| `COHERE_API_KEY` | Backend | API key for the second answer model |
+| `OPENROUTER_API_KEY` | Backend | API key for the ERNIE judge model through OpenRouter |
+| `FRONTEND_URL` | Backend | Allowed frontend origin for CORS |
+| `VITE_BACKEND_URL` | Frontend | Backend base URL used by Axios |
+
+> **Configuration note:** The backend code reads `FRONTEND_URL`. The current `backend/.env.example` uses `FRONTEND_URI`; use `FRONTEND_URL` in your actual `.env` file unless the example file is corrected.
+
+---
 
 ## API
 
-### Health Check
+### Health check
 
 ```http
 GET /
@@ -196,7 +255,21 @@ Example response:
 }
 ```
 
-### Run an AI Battle
+The backend also exposes:
+
+```http
+GET /health
+```
+
+Example response:
+
+```json
+{
+  "status": "Health ok."
+}
+```
+
+### Run an AI battle
 
 ```http
 POST /invoke
@@ -211,7 +284,7 @@ Request body:
 }
 ```
 
-The `input` property contains the question that both solution models will answer.
+The `input` property contains the question that both answer models receive.
 
 Successful response shape:
 
@@ -233,92 +306,91 @@ Successful response shape:
 }
 ```
 
-The values above illustrate the response structure; actual model output and scores vary by prompt. The judge's Zod schema constrains both scores to a range from 0 to 10.
+The response above is an example of the API shape. Actual answers, scores, and reasoning depend on the models and the submitted question. The judge schema constrains both scores to the range 0–10.
+
+---
 
 ## Rate Limiting
 
-The backend uses `express-rate-limit` to limit requests to the AI workflow endpoint.
+The backend applies `express-rate-limit` to the battle endpoint.
 
 - **Endpoint:** `POST /invoke`
 - **Limit:** 3 requests per client IP
-- **Time window:** 1 minute
-- **Limit response:** `Too many requests, please try again later.`
+- **Window:** 1 minute
+- **Limit message:** `Too many requests, please try again later.`
 
-The limiter is defined in `backend/src/middleware/rateLimit.middleware.ts` and applied to the `/invoke` route in `backend/src/app.ts`. Once the limit is reached, further requests are rejected until the time window resets.
+When the limit is reached, the backend returns HTTP `429 Too Many Requests`. The frontend reads the `Retry-After` header when available and displays a cooldown countdown while disabling the Battle button.
 
-The frontend handles HTTP `429 Too Many Requests` responses by showing a cooldown message, a countdown timer, and a disabled Battle button. The UI uses the server's `Retry-After` header when available and otherwise falls back to a 60-second countdown.
+The current limiter uses the default in-memory store. For a horizontally scaled deployment with multiple backend instances, configure a shared rate-limit store if request counts must be consistent across instances.
 
-## Main Packages
-
-Running `npm install` in each app installs the dependencies listed in that app's `package.json`.
-
-### Frontend
-
-| Package | Purpose in this project |
-| --- | --- |
-| `react` / `react-dom` | Build and render the interactive UI |
-| `vite` | Run the frontend development server and build the app |
-| `tailwindcss` / `@tailwindcss/vite` | Utility-first styling and Tailwind integration with Vite |
-| `axios` | Send the prompt to the backend `/invoke` endpoint |
-| `react-markdown` | Render model responses and judge reasoning as Markdown |
-| `rehype-highlight` / `highlight.js` | Syntax-highlight code blocks inside Markdown responses |
-
-### Backend
-
-| Package | Purpose in this project |
-| --- | --- |
-| `express` | Provide the health-check and AI battle HTTP endpoints |
-| `@langchain/langgraph` | Define and execute the multi-step AI workflow |
-| `langchain` | Create the judge agent and provide message / structured-output utilities |
-| `@langchain/groq` | Call the Groq model that generates one solution |
-| `@langchain/cohere` | Call the Cohere model that generates the other solution |
-| `@langchain/google-genai` | Connect the Gemini model used to judge the answers |
-| `express-rate-limit` | Restrict `/invoke` to 3 requests per minute per client IP |
-| `zod` | Define graph state and validate the judge's structured response |
-| `dotenv` | Load backend environment variables |
-| `cors` | Allow the frontend origin to call the backend |
+---
 
 ## Workflow Details
 
-### 1. Generate Two Solutions
+### 1. Generate two solutions
 
-The LangGraph solution node sends the same problem to Groq and Cohere concurrently. Their responses are saved in the graph state as `solution_1` and `solution_2`.
+The LangGraph solution node sends the same prompt to Groq and Cohere concurrently using `Promise.all()`. Their text responses are stored as `solution_1` and `solution_2` in the graph state.
 
-### 2. Judge Both Solutions
+### 2. Judge both solutions
 
-The judge node sends the original problem and both responses to a Gemini-powered agent. It requests four structured fields:
+After both answers are ready, the judge node sends the original question and both answers to an agent powered by **Baidu ERNIE 5.5 Flash Preview via OpenRouter**.
+
+The judge returns four structured fields:
 
 - `solution_1_score`
 - `solution_2_score`
 - `solution_1_reasoning`
 - `solution_2_reasoning`
 
-Zod validates that both scores are numbers between 0 and 10.
+Zod validates the scores as numbers between 0 and 10.
 
-### 3. Display the Result
+### 3. Display the result
 
-The frontend shows the two model responses side by side, their scores, and the judge's reasoning. It then displays an overall verdict: the higher-scoring model wins, or a tie is shown when the scores are equal.
+The frontend displays the two model responses, their scores, and the judge's reasoning. The higher-scoring answer is marked as the winner. If both scores are equal, the UI displays a tie.
+
+---
 
 ## Frontend Experience
 
-- Prompt textarea with a 2,000-character limit
+- Question input with a 2,000-character limit
+- Submit with the Battle button or `Ctrl + Enter`
 - Example question chips
-- Battle button with loading state
-- Skeleton cards while models are responding
+- Loading skeletons while the workflow runs
+- Separate response cards for both models
 - Markdown rendering and syntax-highlighted code
-- Animated score display and winner labels
-- Judge verdict and comparison visualizations
-- Error message display when the request fails
-- Automatic scroll to the results section after a battle
-- Rate-limit status, cooldown timer, and temporary button disabling
+- Animated score displays and winner badges
+- Judge score comparison and reasoning
+- Automatic scroll to the results section
+- Error feedback and rate-limit cooldown state
 
-## Notes
+---
+
+## Deployment Notes
+
+- Deploy the backend and frontend separately.
+- Configure `GROQ_API_KEY`, `COHERE_API_KEY`, and `OPENROUTER_API_KEY` as backend environment variables.
+- Set backend `FRONTEND_URL` to the deployed frontend origin.
+- Set frontend `VITE_BACKEND_URL` to the deployed backend base URL.
+- Never put provider API keys in frontend environment variables or commit them to Git.
+- Free model availability, rate limits, and response times are controlled by the upstream providers and may change.
+
+---
+
+## Important Notes
 
 - API keys are used by the backend only.
-- Both answer models run in parallel, but the judge runs after both answers are available.
-- AI-generated scores and reasoning are model judgments, not guarantees of correctness.
-- The frontend API base URL is configurable through `VITE_BACKEND_URL`.
-- Set `FRONTEND_URL` on the backend to the frontend's allowed origin.
-- The current rate limiter uses the default `express-rate-limit` store. For a horizontally scaled production deployment, configure a shared store if rate-limit counts need to be consistent across multiple instances.
+- The two answer models execute in parallel; the judge executes after both answers are available.
+- The judge provides an AI-generated evaluation, not a guarantee of factual correctness.
+- The displayed winner is based on the judge's scores.
+- The judge model currently configured in the repository is `baidu/ernie-5.5-flash-preview:free` through OpenRouter.
+- Provider latency and free-tier availability can vary.
 
+---
 
+## Live Demo
+
+Try Duelaris AI Arena: https://duelaris-ai-arena.vercel.app
+
+---
+
+Built with React, Express, LangChain, and LangGraph.
