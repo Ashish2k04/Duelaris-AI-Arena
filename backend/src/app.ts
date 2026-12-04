@@ -12,27 +12,32 @@ app.use(cors({
     credentials: true
 }))
 
-app.get("/check-ip", async (req, res) => {
-    const response = await fetch("https://ipinfo.io/json");
-    const data = await response.json();
-
-    res.json(data);
-});
-
 app.get('/', (req,res)=>{
     res.status(200).json({status: "ok"})
 })
 
-app.post("/invoke", sendingRequestLimiter, async (req,res)=>{
-    const {input} = req.body;
-    const result = await useGraph(input)
-    console.log(result);
+app.post("/invoke", sendingRequestLimiter, async (req, res) => {
+    try {
+        const { input } = req.body;
 
-    return res.status(200).json({
-        message: "Graph executed successfully.",
-        status: true,
-        data: result
-    })
-})
+        const result = await useGraph(input);
+
+        return res.status(200).json({
+            message: "Graph executed successfully.",
+            status: true,
+            data: result
+        });
+
+    } catch (error) {
+        console.error("INVOKE ERROR:", error);
+
+        return res.status(500).json({
+            message: "AI battle failed.",
+            error: error instanceof Error
+                ? error.message
+                : "Unknown error"
+        });
+    }
+});
 
 export default app;
