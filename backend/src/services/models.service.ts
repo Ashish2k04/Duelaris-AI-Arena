@@ -1,13 +1,21 @@
 import "dotenv/config"
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { ChatCohere } from "@langchain/cohere";
 import { ChatGroq } from "@langchain/groq";
 import { configs } from "../config/config.js";
+import { ChatOpenAI } from "@langchain/openai";
 
-export const geminiModel = new ChatGoogleGenerativeAI({
-    model: "gemini-3.5-flash-lite",
-    maxRetries: 2,
-    apiKey: configs.GEMINI_API_KEY
+export const openRouterModel = new ChatOpenAI({
+    model: "baidu/ernie-5.5-flash-preview:free",
+    temperature: 0,
+    apiKey: configs.OPENROUTER_API_KEY,
+    timeout: 60000,
+    maxRetries: 1,
+    configuration: {
+        baseURL: "https://openrouter.ai/api/v1",
+        defaultHeaders: {
+            "X-Title": "Duelaris AI Arena"
+        }
+    }
 });
 
 export const cohereModel = new ChatCohere({
