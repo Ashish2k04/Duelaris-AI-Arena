@@ -1,6 +1,6 @@
 import { StateGraph, StateSchema, START, END, type GraphNode} from "@langchain/langgraph"
 import z from "zod";
-import { groqModel, cohereModel, openRouterModelForJudge } from "./models.service.js";
+import { groqModel, cohereModel, openRouterModelForJudge, openRouterModelForResponse } from "./models.service.js";
 import { createAgent, HumanMessage, toolStrategy } from "langchain";
 
 const state = new StateSchema({
