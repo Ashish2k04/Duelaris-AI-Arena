@@ -35,7 +35,7 @@ const judgeNode: GraphNode<typeof state> = async (state) => {
 
     try{
     judge = createAgent({
-        model: openRouterModel,
+        model: openRouterModelForJudge,
         responseFormat: toolStrategy(z.object({
             solution_1_score: z.number().min(0).max(10),
             solution_2_score: z.number().min(0).max(10),
