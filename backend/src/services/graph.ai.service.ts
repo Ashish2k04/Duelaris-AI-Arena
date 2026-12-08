@@ -18,14 +18,14 @@ const state = new StateSchema({
 
 const solutionNode: GraphNode<typeof state> = async (state) => {
 
-    const [groqResponse, cohereResponse] = await Promise.all([
+    const [groqResponse, openRouterResponse] = await Promise.all([
         groqModel.invoke(state.problem),
-        cohereModel.invoke(state.problem)
+        openRouterModelForResponse.invoke(state.problem)
     ])
 
     return {
         solution_1: groqResponse.text,
-        solution_2: cohereResponse.text,
+        solution_2: openRouterResponse.text,
     }
 }
 
