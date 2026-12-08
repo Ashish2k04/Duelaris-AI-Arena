@@ -4,6 +4,7 @@ type Config = {
    readonly COHERE_API_KEY: string,
    readonly GROQ_API_KEY: string,
    readonly OPENROUTER_API_KEY_FOR_JUDGE: string
+   readonly OPENROUTER_API_KEY_FOR_RESPONSE?: string
 };
 
 export const configs: Config = {
