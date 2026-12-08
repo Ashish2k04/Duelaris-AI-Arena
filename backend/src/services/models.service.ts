@@ -5,7 +5,7 @@ import { configs } from "../config/config.js";
 import { ChatOpenAI } from "@langchain/openai";
 
 export const openRouterModelForJudge = new ChatOpenAI({
-    model: "baidu/ernie-5.5-flash-preview:free",
+    model: "nvidia/nemotron-3.5-super-vl:free",
     temperature: 0,
     apiKey: configs.OPENROUTER_API_KEY_FOR_JUDGE,
     timeout: 60000,
