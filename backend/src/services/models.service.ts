@@ -1,5 +1,4 @@
 import "dotenv/config"
-import { ChatCohere } from "@langchain/cohere";
 import { ChatGroq } from "@langchain/groq";
 import { configs } from "../config/config.js";
 import { ChatOpenAI } from "@langchain/openai";
@@ -31,12 +30,6 @@ export const openRouterModelForResponse = new ChatOpenAI({
         }
     }
 });
-
-export const cohereModel = new ChatCohere({
-    model: "command-r7b-12-2024",
-    maxRetries: 2,
-    apiKey: configs.COHERE_API_KEY
-})
 
 export const groqModel = new ChatGroq({
     model: "openai/gpt-oss-120b",
