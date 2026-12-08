@@ -19,7 +19,7 @@ export const openRouterModelForJudge = new ChatOpenAI({
 });
 
 export const openRouterModelForResponse = new ChatOpenAI({
-    model: "perplexity/pplx-decider-flash-v1.3:free",
+    model: "scaledown/toolcall:free",
     temperature: 0,
     apiKey: configs.OPENROUTER_API_KEY_FOR_RESPONSE,
     timeout: 60000,
