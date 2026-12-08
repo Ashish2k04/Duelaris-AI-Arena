@@ -19,7 +19,7 @@ export const openRouterModelForJudge = new ChatOpenAI({
 });
 
 export const openRouterModelForResponse = new ChatOpenAI({
-    model: "scaledown/toolcall:free",
+    model: "nvidia/nemotron-3.5-super-vl:free",
     temperature: 0,
     apiKey: configs.OPENROUTER_API_KEY_FOR_RESPONSE,
     timeout: 60000,
