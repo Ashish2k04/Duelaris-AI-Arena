@@ -4,7 +4,7 @@ import { ChatGroq } from "@langchain/groq";
 import { configs } from "../config/config.js";
 import { ChatOpenAI } from "@langchain/openai";
 
-export const openRouterModel = new ChatOpenAI({
+export const openRouterModelForJudge = new ChatOpenAI({
     model: "baidu/ernie-5.5-flash-preview:free",
     temperature: 0,
     apiKey: configs.OPENROUTER_API_KEY,
