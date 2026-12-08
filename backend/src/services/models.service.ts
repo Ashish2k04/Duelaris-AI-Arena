@@ -18,6 +18,20 @@ export const openRouterModelForJudge = new ChatOpenAI({
     }
 });
 
+export const openRouterModelForResponse = new ChatOpenAI({
+    model: "baidu/ernie-5.5-flash-preview:free",
+    temperature: 0,
+    apiKey: configs.OPENROUTER_API_KEY_FOR_RESPONSE,
+    timeout: 60000,
+    maxRetries: 1,
+    configuration: {
+        baseURL: "https://openrouter.ai/api/v1",
+        defaultHeaders: {
+            "X-Title": "Duelaris AI Arena"
+        }
+    }
+});
+
 export const cohereModel = new ChatCohere({
     model: "command-r7b-12-2024",
     maxRetries: 2,
