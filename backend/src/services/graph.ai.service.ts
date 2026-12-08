@@ -48,7 +48,7 @@ const judgeNode: GraphNode<typeof state> = async (state) => {
     catch(error) {
         console.error("OpenRouter Model Failed to load. Shifting to Cohere Model for judging.", error);
         judge = createAgent({
-        model: cohereModel,
+        model: openRouterModelForResponse, 
         responseFormat: toolStrategy(z.object({
             solution_1_score: z.number().min(0).max(10),
             solution_2_score: z.number().min(0).max(10),
