@@ -2,7 +2,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20Arena-7c3aed?style=for-the-badge)](https://duelaris-ai-arena.vercel.app)
 
-**Duelaris AI Arena** is a full-stack AI answer comparison app. Enter a question, let two different AI models generate answers in parallel, and let a third AI model evaluate both responses, assign scores, explain its decision, and identify the winner.
+**Duelaris AI Arena** is a full-stack AI answer comparison app. Enter a question, let two different AI models generate answers in parallel, and let an AI judge evaluate both responses, assign scores, explain its decision, and identify the winner.
 
 The project uses **LangGraph** to orchestrate the workflow and **LangChain** to connect the models.
 
@@ -13,8 +13,8 @@ The project uses **LangGraph** to orchestrate the workflow and **LangChain** to 
 1. The user submits a question from the React frontend.
 2. The frontend sends it to the backend through `POST /invoke`.
 3. Express applies a rate limit before starting the AI workflow.
-4. LangGraph calls the **Groq** and **Cohere** models concurrently.
-5. The **Baidu ERNIE 5.5 Flash Preview** model, accessed through OpenRouter, evaluates both answers.
+4. LangGraph calls the **Groq** and **NVIDIA Nemotron 3.5 Super VL** models concurrently. Nemotron is accessed through OpenRouter.
+5. The **NVIDIA Nemotron 3.5 Super VL** model, accessed through OpenRouter, evaluates both answers.
 6. The judge returns two scores (0–10) and a reason for each score.
 7. The frontend displays both answers, the judge's evaluation, and the winner (or a tie).
 
@@ -38,14 +38,15 @@ The project uses **LangGraph** to orchestrate the workflow and **LangChain** to 
                     +----------+----------+
                     |                     |
                     v                     v
-               Groq Model            Cohere Model
-               Solution 1            Solution 2
+               Groq Model        NVIDIA Nemotron Model
+               Solution 1             Solution 2
+                                      via OpenRouter
                     |                     |
                     +----------+----------+
                                |
                                v
                          AI Judge Agent
-                   Baidu ERNIE 5.5 Flash
+                  NVIDIA Nemotron 3.5 Super VL
                      via OpenRouter
                                |
                     +----------+----------+
@@ -62,15 +63,15 @@ The project uses **LangGraph** to orchestrate the workflow and **LangChain** to 
                      Comparison UI + Winner
 ```
 
-The two solution calls run in parallel with `Promise.all()`. The judge runs after both answers are available. Its structured response is validated using a Zod schema.
+The two solution calls run in parallel with `Promise.all()`. The judge runs after both answers are available. Its structured response is validated using a Zod schema. The same NVIDIA Nemotron model is used for the second answer and the judging step.
 
 ---
 
 ## Features
 
 - ⚔️ Compare two AI-generated answers to the same question
-- 🤖 Generate answers concurrently with Groq and Cohere
-- ⚖️ Evaluate both answers with a separate AI judge powered by Baidu ERNIE through OpenRouter
+- 🤖 Generate answers concurrently with Groq and NVIDIA Nemotron 3.5 Super VL through OpenRouter
+- ⚖️ Evaluate both answers with NVIDIA Nemotron 3.5 Super VL through OpenRouter
 - 📊 Score each answer from 0 to 10
 - 🧠 Show separate reasoning for each score
 - 🏆 Highlight the winner or show a tie
@@ -107,9 +108,8 @@ The two solution calls run in parallel with `Promise.all()`. The judge runs afte
 | LangChain | Model integration and judge agent |
 | LangGraph | Orchestrate the AI battle workflow |
 | `@langchain/groq` | Connect to Groq |
-| `@langchain/cohere` | Connect to Cohere |
-| `@langchain/openai` | OpenAI-compatible client used for OpenRouter |
-| OpenRouter | Route the judge request to Baidu ERNIE |
+| `@langchain/openai` | OpenAI-compatible client used to connect to OpenRouter |
+| OpenRouter | Route NVIDIA Nemotron 3.5 Super VL requests for solution generation and judging |
 | Zod | Define and validate graph state and judge output |
 | express-rate-limit | Limit requests to the battle endpoint |
 | dotenv | Load environment variables |
@@ -161,7 +161,6 @@ Duelaris-AI-Arena/
 
 - Node.js and npm
 - A Groq API key
-- A Cohere API key
 - An OpenRouter API key
 
 ### 1. Clone the repository
@@ -183,21 +182,23 @@ Create a `.env` file inside the `backend/` directory:
 ```env
 PORT=3000
 GROQ_API_KEY=your_groq_api_key
-COHERE_API_KEY=your_cohere_api_key
-OPENROUTER_API_KEY=your_openrouter_api_key
+OPENROUTER_API_KEY_FOR_RESPONSE=your_openrouter_api_key
+OPENROUTER_API_KEY_FOR_JUDGE=your_openrouter_api_key
 FRONTEND_URL=http://localhost:5173
 ```
+
+The two OpenRouter variables can use the same API key. They are kept separate in the configuration so the response-generation and judge requests can be managed independently if needed.
 
 Replace each placeholder with the API key from the corresponding provider. The backend uses:
 
 - **Groq** for the first solution model.
-- **Cohere** for the second solution model.
-- **OpenRouter** for the judge model.
+- **NVIDIA Nemotron 3.5 Super VL through OpenRouter** for the second solution model.
+- **NVIDIA Nemotron 3.5 Super VL through OpenRouter** for the judge model.
 
-The configured judge model ID is:
+The configured OpenRouter model ID for both requests is:
 
 ```text
-baidu/ernie-5.5-flash-preview:free
+nvidia/nemotron-3.5-super-vl:free
 ```
 
 Keep API keys on the backend. Do not commit `.env` or expose provider keys in frontend code.
@@ -230,12 +231,10 @@ The frontend reads the backend base URL from `VITE_BACKEND_URL`. For local devel
 | --- | --- | --- |
 | `PORT` | Backend | Port used by Express |
 | `GROQ_API_KEY` | Backend | API key for the first answer model |
-| `COHERE_API_KEY` | Backend | API key for the second answer model |
-| `OPENROUTER_API_KEY` | Backend | API key for the ERNIE judge model through OpenRouter |
+| `OPENROUTER_API_KEY_FOR_RESPONSE` | Backend | API key for NVIDIA Nemotron 3.5 Super VL solution generation through OpenRouter |
+| `OPENROUTER_API_KEY_FOR_JUDGE` | Backend | API key for NVIDIA Nemotron 3.5 Super VL judging through OpenRouter |
 | `FRONTEND_URL` | Backend | Allowed frontend origin for CORS |
 | `VITE_BACKEND_URL` | Frontend | Backend base URL used by Axios |
-
-> **Configuration note:** The backend code reads `FRONTEND_URL`. The current `backend/.env.example` uses `FRONTEND_URI`; use `FRONTEND_URL` in your actual `.env` file unless the example file is corrected.
 
 ---
 
@@ -329,11 +328,11 @@ The current limiter uses the default in-memory store. For a horizontally scaled 
 
 ### 1. Generate two solutions
 
-The LangGraph solution node sends the same prompt to Groq and Cohere concurrently using `Promise.all()`. Their text responses are stored as `solution_1` and `solution_2` in the graph state.
+The LangGraph solution node sends the same prompt to Groq and NVIDIA Nemotron 3.5 Super VL concurrently using `Promise.all()`. The Nemotron request is routed through OpenRouter. Their text responses are stored as `solution_1` and `solution_2` in the graph state.
 
 ### 2. Judge both solutions
 
-After both answers are ready, the judge node sends the original question and both answers to an agent powered by **Baidu ERNIE 5.5 Flash Preview via OpenRouter**.
+After both answers are ready, the judge node sends the original question and both answers to an agent powered by **NVIDIA Nemotron 3.5 Super VL via OpenRouter**.
 
 The judge returns four structured fields:
 
@@ -368,7 +367,7 @@ The frontend displays the two model responses, their scores, and the judge's rea
 ## Deployment Notes
 
 - Deploy the backend and frontend separately.
-- Configure `GROQ_API_KEY`, `COHERE_API_KEY`, and `OPENROUTER_API_KEY` as backend environment variables.
+- Configure `GROQ_API_KEY`, `OPENROUTER_API_KEY_FOR_RESPONSE`, and `OPENROUTER_API_KEY_FOR_JUDGE` as backend environment variables.
 - Set backend `FRONTEND_URL` to the deployed frontend origin.
 - Set frontend `VITE_BACKEND_URL` to the deployed backend base URL.
 - Never put provider API keys in frontend environment variables or commit them to Git.
@@ -380,9 +379,9 @@ The frontend displays the two model responses, their scores, and the judge's rea
 
 - API keys are used by the backend only.
 - The two answer models execute in parallel; the judge executes after both answers are available.
-- The judge provides an AI-generated evaluation, not a guarantee of factual correctness.
+- NVIDIA Nemotron 3.5 Super VL through OpenRouter is used for both the second answer and the judge.
+- The judge provides an AI-generated evaluation, not a guarantee of factual correctness. Since the same model is used for one of the answers and for judging, its evaluation may be affected by self-evaluation bias.
 - The displayed winner is based on the judge's scores.
-- The judge model currently configured in the repository is `baidu/ernie-5.5-flash-preview:free` through OpenRouter.
 - Provider latency and free-tier availability can vary.
 
 ---
