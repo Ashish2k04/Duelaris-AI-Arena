@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import Header from '../components/Header';
@@ -6,11 +7,39 @@ import BattleResults from '../components/BattleResults';
 import { ClockIcon } from '../components/Icons';
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
-const BACKEND_URL = `${API_BASE_URL.replace(/\/+$/, '')}/invoke`;
+const BACKEND_ORIGIN = API_BASE_URL.replace(/\/+$/, '');
+const BACKEND_URL = `${BACKEND_ORIGIN}/invoke`;
+const HEALTH_URL = `${BACKEND_ORIGIN}/health`;
+
+// Wait until the backend wakes up and responds successfully
+const waitForBackend = async () => {
+  const deadline = Date.now() + 120000;
+
+  while (Date.now() < deadline) {
+    try {
+      const response = await axios.get(HEALTH_URL, {
+        timeout: 10000,
+      });
+
+      if (response.status === 200) {
+        return true;
+      }
+    } catch {
+      // Backend may still be starting up
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 2500));
+  }
+
+  throw new Error(
+    'Server is taking longer than expected to start. Please try again in a moment.'
+  );
+};
 
 export default function App() {
   const [battleData, setBattleData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isWakingBackend, setIsWakingBackend] = useState(false);
   const [error, setError] = useState(null);
   const [rateLimitSeconds, setRateLimitSeconds] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState('');
@@ -45,11 +74,18 @@ export default function App() {
     if (rateLimitSeconds > 0) return;
 
     setIsLoading(true);
+    setIsWakingBackend(true);
     setError(null);
     setBattleData(null);
     setCurrentQuestion(question);
 
     try {
+      // First make sure the backend is awake
+      await waitForBackend();
+
+      setIsWakingBackend(false);
+
+      // Backend is ready. Now start the actual AI battle.
       const response = await axios.post(BACKEND_URL, {
         input: question,
       });
@@ -76,6 +112,7 @@ export default function App() {
         // Check Retry-After header if exposed, otherwise default to 60s (1 minute)
         let retrySeconds = 60;
         const retryHeader = err.response?.headers?.['retry-after'];
+
         if (retryHeader) {
           const parsed = parseInt(retryHeader, 10);
           if (!isNaN(parsed) && parsed > 0) {
@@ -103,6 +140,7 @@ export default function App() {
       }
     } finally {
       setIsLoading(false);
+      setIsWakingBackend(false);
     }
   };
 
@@ -110,7 +148,6 @@ export default function App() {
     <div className="min-h-screen relative" style={{ backgroundColor: '#05050f' }}>
       {/* Animated background */}
       <div className="fixed inset-0 grid-bg pointer-events-none" />
-
 
       {/* Content */}
       <div className="relative z-10">
@@ -120,6 +157,7 @@ export default function App() {
           <QuestionInput
             onBattle={handleBattle}
             isLoading={isLoading}
+            isWakingBackend={isWakingBackend}
             rateLimitSeconds={rateLimitSeconds}
           />
 
@@ -156,6 +194,7 @@ export default function App() {
                             ? 'Too Many Requests (Rate Limit Reached)'
                             : 'Cooldown Finished'}
                         </h4>
+
                         {rateLimitSeconds > 0 ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
