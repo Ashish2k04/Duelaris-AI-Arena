@@ -1,7 +1,13 @@
+
 import { useState } from 'react';
 import { LightningIcon, BattleIcon, LoadingDots, ClockIcon } from './Icons';
 
-export default function QuestionInput({ onBattle, isLoading, rateLimitSeconds = 0 }) {
+export default function QuestionInput({
+  onBattle,
+  isLoading,
+  isWakingBackend = false,
+  rateLimitSeconds = 0
+}) {
   const [question, setQuestion] = useState('');
 
   const isRateLimited = rateLimitSeconds > 0;
@@ -35,10 +41,12 @@ export default function QuestionInput({ onBattle, isLoading, rateLimitSeconds = 
             Start a Battle
           </span>
         </div>
+
         <h2 className="text-4xl md:text-5xl font-black text-white mb-3 leading-tight">
           Ask Anything.{' '}
           <span className="header-gradient">Let AI Fight.</span>
         </h2>
+
         <p className="text-slate-400 text-lg max-w-lg mx-auto leading-relaxed">
           Two AI models battle for the best answer. A third AI judge decides the winner.
         </p>
@@ -69,7 +77,9 @@ export default function QuestionInput({ onBattle, isLoading, rateLimitSeconds = 
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                 </span>
+
                 <span>Rate limited: wait {rateLimitSeconds}s</span>
+
                 <span className="text-slate-600 font-mono hidden sm:inline">
                   ({question.length}/2000)
                 </span>
@@ -79,6 +89,7 @@ export default function QuestionInput({ onBattle, isLoading, rateLimitSeconds = 
                 {question.length}/2000
               </span>
             )}
+
             <button
               id="battle-btn"
               type="submit"
@@ -89,7 +100,12 @@ export default function QuestionInput({ onBattle, isLoading, rateLimitSeconds = 
                   : 'text-white'
               }`}
             >
-              {isLoading ? (
+              {isWakingBackend ? (
+                <>
+                  <LoadingDots />
+                  <span>Waking server...</span>
+                </>
+              ) : isLoading ? (
                 <>
                   <LoadingDots />
                   <span>Battling...</span>
@@ -110,9 +126,30 @@ export default function QuestionInput({ onBattle, isLoading, rateLimitSeconds = 
         </div>
       </form>
 
+      {/* Backend wake-up message */}
+      {isWakingBackend && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-4 text-center px-4"
+        >
+          <p className="text-sm text-cyan-300 font-medium">
+            Waking up the AI Arena server...
+          </p>
+
+          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+            The server may take up to a minute to start after inactivity.
+            Please keep this page open. Your question will be submitted automatically.
+          </p>
+        </div>
+      )}
+
       {/* Example questions */}
       <div className="mt-5 flex flex-wrap items-center gap-2 justify-center">
-        <span className="hidden sm:inline-block text-xs text-slate-600 font-medium">Try:</span>
+        <span className="hidden sm:inline-block text-xs text-slate-600 font-medium">
+          Try:
+        </span>
+
         {exampleQuestions.map((q, i) => (
           <button
             key={i}
