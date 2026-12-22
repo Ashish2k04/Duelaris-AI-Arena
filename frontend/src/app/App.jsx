@@ -14,8 +14,11 @@ const HEALTH_URL = `${BACKEND_ORIGIN}/health`;
 // Wait until the backend wakes up and responds successfully
 const waitForBackend = async () => {
   const deadline = Date.now() + 120000;
+  let quickNetworkFailures = 0;
 
   while (Date.now() < deadline) {
+    const requestStartedAt = Date.now();
+
     try {
       const response = await axios.get(HEALTH_URL, {
         timeout: 10000,
@@ -24,8 +27,29 @@ const waitForBackend = async () => {
       if (response.status === 200) {
         return true;
       }
-    } catch {
-      // Backend may still be starting up
+
+      quickNetworkFailures = 0;
+
+    } catch (error) {
+      const requestDuration = Date.now() - requestStartedAt;
+
+      // Detect repeated fast browser-level network failures
+      if (!error.response && requestDuration < 1500) {
+        quickNetworkFailures++;
+      } else {
+        quickNetworkFailures = 0;
+      }
+
+      // Possible browser extension or privacy shield blocking
+      if (quickNetworkFailures >= 3) {
+        const blockedError = new Error(
+          'Your browser or a privacy extension may be blocking the connection to our server.'
+        );
+
+        blockedError.code = 'POSSIBLE_BROWSER_BLOCK';
+
+        throw blockedError;
+      }
     }
 
     await new Promise(resolve => setTimeout(resolve, 2500));
@@ -92,7 +116,20 @@ export default function App() {
 
       const responseData = response.data?.data || response.data;
       setBattleData(responseData);
+
     } catch (err) {
+
+      // Check for possible browser or privacy extension blocking
+      if (err.code === 'POSSIBLE_BROWSER_BLOCK') {
+        setError({
+          isRateLimit: false,
+          isBrowserBlocked: true,
+          message: err.message,
+        });
+
+        return;
+      }
+
       // Check for express-rate-limit 429 error
       const isRateLimit =
         err.response?.status === 429 ||
@@ -115,16 +152,19 @@ export default function App() {
 
         if (retryHeader) {
           const parsed = parseInt(retryHeader, 10);
+
           if (!isNaN(parsed) && parsed > 0) {
             retrySeconds = parsed;
           }
         }
 
         setRateLimitSeconds(retrySeconds);
+
         setError({
           isRateLimit: true,
           message: backendMsg,
         });
+
       } else {
         const message =
           (typeof err.response?.data === 'string' && err.response.data.trim())
@@ -138,6 +178,7 @@ export default function App() {
           message,
         });
       }
+
     } finally {
       setIsLoading(false);
       setIsWakingBackend(false);
@@ -164,7 +205,71 @@ export default function App() {
           {/* Error state */}
           {error && (
             <div className="max-w-4xl mx-auto px-6 mb-8">
-              {error.isRateLimit ? (
+
+              {/* Browser Blocking Warning */}
+              {error.isBrowserBlocked ? (
+                <div className="glass-card border border-amber-500/30 rounded-2xl p-5 bg-amber-500/5">
+
+                  <div className="flex items-start gap-3">
+
+                    <div className="text-amber-400 text-xl">
+                      ⚠
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+
+                      <h4 className="text-amber-300 font-bold text-sm mb-2">
+                        Connection blocked by your browser
+                      </h4>
+
+                      <p className="text-slate-300 text-sm leading-relaxed">
+                        Your browser or a privacy extension may be blocking our server connection.
+                      </p>
+
+                      <div className="mt-4 text-sm text-slate-300 space-y-2">
+
+                        <p className="font-semibold text-white">
+                          Using Brave?
+                        </p>
+
+                        <p>
+                          1. Click the Brave lion icon near the address bar.
+                        </p>
+
+                        <p>
+                          2. Turn off Shields for this site only.
+                        </p>
+
+                        <p>
+                          3. Refresh Duelaris and try again.
+                        </p>
+
+                      </div>
+
+                      <button
+                        onClick={() => handleBattle(currentQuestion)}
+                        disabled={isLoading}
+                        className="mt-4 px-4 py-2 rounded-lg bg-amber-500 text-black text-sm font-semibold hover:bg-amber-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Try Again
+                      </button>
+
+                    </div>
+
+                    <button
+                      onClick={() => setError(null)}
+                      className="text-slate-400 hover:text-white transition-colors text-lg leading-none p-1"
+                      title="Dismiss"
+                    >
+                      ×
+                    </button>
+
+                  </div>
+                </div>
+
+              ) : error.isRateLimit ? (
+
+                /* Rate Limit Error */
                 <div
                   className={`glass-card border rounded-2xl p-5 transition-all duration-300 ${
                     rateLimitSeconds > 0
@@ -234,10 +339,17 @@ export default function App() {
                     </button>
                   </div>
                 </div>
+
               ) : (
+
+                /* General Error */
                 <div className="glass-card border border-red-500/20 rounded-2xl px-5 py-4 flex items-center gap-3 bg-red-500/5">
                   <div className="w-2 h-2 rounded-full bg-red-400 flex-shrink-0" />
-                  <p className="text-red-400 text-sm">{error.message}</p>
+
+                  <p className="text-red-400 text-sm">
+                    {error.message}
+                  </p>
+
                   <button
                     onClick={() => setError(null)}
                     className="ml-auto text-red-400/60 hover:text-red-400 transition-colors text-lg leading-none"
@@ -246,6 +358,7 @@ export default function App() {
                   </button>
                 </div>
               )}
+
             </div>
           )}
 
@@ -261,7 +374,10 @@ export default function App() {
           {/* Empty state (before first battle) */}
           {!isLoading && !battleData && !error && (
             <div className="max-w-2xl mx-auto px-6 pb-20 text-center">
-              <h3 className="text-xl font-bold text-white mb-2">Ready for Battle</h3>
+              <h3 className="text-xl font-bold text-white mb-2">
+                Ready for Battle
+              </h3>
+
               <p className="text-slate-500 text-sm leading-relaxed">
                 Enter a question above and watch two AI models battle it out.
                 An AI judge will score the responses and declare a winner!
